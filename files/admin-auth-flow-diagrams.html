@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理画面認証フロー図</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 1.5rem 2rem;
+    }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    section {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+    }
+    h2 { margin: 0 0 1rem; font-size: 1.25rem; border-bottom: 3px solid var(--accent); padding-bottom: 0.5rem; }
+    h3 { margin: 1.25rem 0 0.75rem; font-size: 1rem; color: var(--accent); }
+    p, li { color: var(--muted); }
+    ul { padding-left: 1.25rem; }
+    .note {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .note strong { color: #1e3a8a; }
+    .warn {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .warn strong { color: #9a3412; }
+    .diagram {
+      overflow-x: auto;
+      padding: 1rem 0;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+    /* Mermaid 線を太く */
+    .mermaid svg .edgePath path,
+    .mermaid svg .flowchart-link {
+      stroke-width: 3px !important;
+    }
+    .mermaid svg .node rect,
+    .mermaid svg .node polygon,
+    .mermaid svg .node circle {
+      stroke-width: 2.5px !important;
+    }
+    .mermaid svg .cluster rect {
+      stroke-width: 2.5px !important;
+    }
+    nav.toc {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+    nav.toc a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
+    nav.toc a:hover { text-decoration: underline; }
+    nav.toc ul { margin: 0.5rem 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>管理画面認証フロー図</h1>
+    <p>docs/admin-auth-flow-spec.md から抜粋 — 線を太くした閲覧用 HTML</p>
+  </header>
+  <main>
+    <nav class="toc">
+      <strong>目次</strong>
+      <ul>
+        <li><a href="#pattern-a">パターンA — 初回セットアップ</a></li>
+        <li><a href="#pre-entry">接続前段 — セッションと admin_shop_users</a></li>
+        <li><a href="#pattern-b">パターンB — 日常運用（店内 / 店外）</a></li>
+        <li><a href="#line-friend">公式 LINE 友だちに関する運用</a></li>
+      </ul>
+    </nav>
+
+    <section id="pattern-a">
+      <h2>パターンA: 初回 — 店舗の最初の管理者を1行追加するまで</h2>
+
+      <div class="note">
+        <strong>前提（パターンA完了後）</strong>
+        <ul>
+          <li><code>auth.users</code> の管理ユーザーが用意されている。</li>
+          <li><code>admin_shop_users</code> に最初の1行（<code>role=manager</code>）が登録されている。</li>
+          <li><code>staff</code> テーブルに同一 <code>shop_id</code> の店長行（<code>role=manager</code>）が存在し、<code>admin_shop_users.shop_id</code> と一致している。</li>
+          <li>店内ネットワークから見えるグローバル IP が <code>admin_allowed_ips</code> に登録済み（<code>gate_add_allowed_ip</code> 等）。</li>
+          <li>店長は店内 IP からメールログイン等で管理画面に入れる状態になっている。</li>
+        </ul>
+      </div>
+
+      <h3>staff と admin_shop_users の shop_id 整合</h3>
+      <p>
+        手動で <code>auth.users</code> と <code>admin_shop_users</code> だけを入れる場合、当該店舗の
+        <code>staff.role = 'manager'</code> の行が同じ <code>shop_id</code> で存在するように準備する。
+        どちらかに合わせる: <code>admin_shop_users.shop_id</code> を <code>staff</code> 店長行の
+        <code>shop_id</code> に揃えるか、<code>staff</code> にその <code>shop_id</code> の店長行を追加・更新する。
+      </p>
+
+      <h3>招待リンク（店外 LINE 初回紐付け）の前提</h3>
+      <ul>
+        <li>店内側の IP が allowlist に載っていることが先決。</li>
+        <li>店長が <strong>店内・allowlist 済み</strong> 環境から <code>admin-invite-issue</code> で招待を発行する（設定 → アクセス許可タブ）。</li>
+        <li>発行時に対象ユーザーの <code>outside_login_enabled</code> が自動で <code>true</code> になる。</li>
+        <li>スタッフは <code>/admin/login?invite=…</code> を <strong>LINE アプリ内</strong>で開く。</li>
+        <li>初回ログイン時に <code>admin-line-login</code> が招待を検証し <code>admin_line_auth_links</code> を自動登録する。</li>
+      </ul>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TD
+    A0[auth.users の管理ユーザーを用意]
+    A1["admin_shop_users を登録（最初の1行・role=manager）"]
+    A0 --> A1
+    A1 --> PR["共通前提: 店内ネットワークの IP が<br/>admin_allowed_ips に登録済み<br/>（店内から gate_add_allowed_ip 等）"]
+    PR --> Q{スタッフを店外ログイン対応にする?}
+    subgraph OUT["店外向けの追加準備 ※店内ログイン済み店長が操作"]
+        direction TB
+        O1["店内・allowlist 環境で店長ログイン後:<br/>設定→アクセス許可で招待発行<br/>（outside_login_enabled=true に更新）"]
+        O2[公式LINE経由で invite 付き URL を共有]
+        O3["初回: LIFF で /admin/login?invite=…"]
+        O4["admin-line-login が招待検証後 admin_line_auth_links 自動登録"]
+        O1 --> O2 --> O3 --> O4
+    end
+    subgraph INN["店内のみ運用のとき"]
+        direction TB
+        I3[店内IPで /admin へ]
+        I4{allowlist登録済み?}
+        I5[manager name 入力 / gate_add_allowed_ip]
+        I3 --> I4
+        I4 -->|いいえ| I5
+    end
+    Q -->|はい| O1
+    Q -->|いいえ 店内のみ| I3
+    O4 --> B0[以降は 接続前段→IP のパターンB]
+    I4 -->|はい| B0
+    I5 --> B0
+        </pre>
+      </div>
+    </section>
+
+    <section id="pre-entry">
+      <h2>接続前段: セッションと admin_shop_users（IP チェックより前）</h2>
+      <p>
+        日々 manager / staff が導線に乗ると、先に「誰のセッションか」と「店舗権限が付いているか」が判断される。
+        ここを満たさない限りパターンBに進まない。未整備のときはパターンA相当で整えてから再度アクセスする。
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TD
+    R0["/admin など管理画面導線へ"] --> R1{Auth セッション確立?}
+    R1 -->|いいえ| R2["ログインへ: 店外は /admin/login?invite / 店内は /admin/login"]
+    R2 --> R3[セッション確立]
+    R3 --> R4{admin_shop_users に有効行?}
+    R1 -->|はい| R4
+    R4 -->|いいえ| R5[権限解決不可 先に パターンA 相当で行を整備]
+    R4 -->|はい: manager / staff| R6[以降: パターンB の IP チェック]
+        </pre>
+      </div>
+    </section>
+
+    <section id="pattern-b">
+      <h2>パターンB: admin_shop_users が揃ったあとの店外・店内（日常運用）</h2>
+      <p>
+        接続前段を満たしたうえでの inside_ip / outside_ip に応じた分岐。
+        招待発行は店内側 allowlist 済みネットワークから入った店長セッションを前提とする。
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TD
+    B1[IPチェック] --> C[店内IPを利用して店内フロー]
+    B1 --> D[店外IPを利用して店外フロー]
+
+    C --> C8{allowlist登録済み?}
+    C8 -->|NO| C9[manager name入力<br/>gate_add_allowed_ip で照合]
+    C9 -->|OK| C1
+    C9 -->|NG| Z[アクセス拒否]
+    C8 -->|YES| C1[端末チェック]
+    C1 --> C2{trusted_device?}
+    C2 -->|YES| C3[自動ログイン]
+    C2 -->|NO| C4[通常ログイン<br/>/admin/login]
+    C3 --> C5[shop一覧取得]
+    C4 --> C6{権限OK?}
+    C6 -->|YES| C5
+    C6 -->|NO| Z
+    C5 --> C7[店舗選択 or 自動選択]
+    C7 --> G[管理画面の中へ]
+
+    D --> D1[招待リンクまたは LIFF からアクセス]
+    D1 --> D2["LINEログイン<br/>/admin/login?invite または ?line=1"]
+    D2 --> D3[id_token 取得]
+    D3 --> D4[Edge: admin-line-login へ送信]
+    D4 --> D41["id_token検証 + invite時は自動リンク / 既存リンクで auth_user 解決"]
+    D41 --> D42[一時パスワード払い出し]
+    D42 --> D43[Client: signInWithPassword でセッション確立]
+    D43 --> D5{admin_shop_users に所属あり?}
+    D5 -->|YES| D6[touch_trusted_device]
+    D5 -->|NO| Z
+    D6 --> C7
+        </pre>
+      </div>
+    </section>
+
+    <section id="line-friend">
+      <h2>公式 LINE 友だちに関する運用</h2>
+      <div class="warn">
+        <strong>重要: 店外ログイン許可 ≠ 公式アカウントの友だち追加</strong>
+        <ul>
+          <li>
+            <code>admin-invite-issue</code> で店外 IP アクセスを許可しても、対象者が公式 LINE アカウントの
+            <strong>友だちになることはありません</strong>（別操作が必要）。
+          </li>
+          <li>
+            店外ログイン運用では、招待 URL を渡す<strong>前に</strong>、対象スタッフ（店長・店員）に
+            公式アカウントの友だち追加を依頼してください。
+          </li>
+          <li>
+            ビジネス上、店長・店員として運用中の LINE 友だちを<strong>誤って削除しない</strong>よう注意してください。
+          </li>
+          <li>
+            誤って友だち解除した場合は、<strong>友だち追加からやり直し</strong>が必要です。
+            必要に応じて招待リンクの再発行や初回紐付け（<code>admin_line_auth_links</code>）の確認も行ってください。
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      themeVariables: {
+        primaryColor: "#e2e8f0",
+        primaryTextColor: "#0f172a",
+        primaryBorderColor: "#1e293b",
+        lineColor: "#1e293b",
+        secondaryColor: "#f1f5f9",
+        tertiaryColor: "#ffffff",
+        fontSize: "15px",
+        fontFamily: '"Hiragino Sans", "Noto Sans JP", sans-serif'
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: "basis",
+        padding: 16,
+        nodeSpacing: 40,
+        rankSpacing: 50
+      },
+      securityLevel: "loose"
+    });
+  </script>
+</body>
+</html>

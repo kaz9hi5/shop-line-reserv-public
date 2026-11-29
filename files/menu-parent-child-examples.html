@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>メニュー親子組み合わせ参考（単位：分 / 人数 / 無）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1e293b;
+      --minute: #0369a1;
+      --headcount: #7c3aed;
+      --none: #64748b;
+      --ok: #15803d;
+      --ng: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 1.5rem 1.25rem;
+    }
+    header h1 { margin: 0 0 0.35rem; font-size: 1.45rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.92rem; max-width: 52rem; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    nav.toc {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    nav.toc h2 { margin: 0 0 0.75rem; font-size: 1rem; border: none; padding: 0; }
+    nav.toc ol { margin: 0; padding-left: 1.25rem; color: var(--muted); font-size: 0.9rem; }
+    nav.toc a { color: #2563eb; text-decoration: none; }
+    nav.toc a:hover { text-decoration: underline; }
+    section {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 0.45rem;
+    }
+    h3 { margin: 1rem 0 0.5rem; font-size: 0.98rem; color: var(--accent); }
+    p, li { color: var(--muted); font-size: 0.92rem; }
+    .note {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+    .warn {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin: 0.75rem 0;
+      font-size: 0.88rem;
+      color: #9a3412;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-minute { background: #e0f2fe; color: var(--minute); border-color: #7dd3fc; }
+    .badge-headcount { background: #ede9fe; color: var(--headcount); border-color: #c4b5fd; }
+    .badge-none { background: #f1f5f9; color: var(--none); border-color: #cbd5e1; }
+    .badge-guest { background: #ecfdf5; color: var(--ok); border-color: #6ee7b7; }
+    .badge-ng { background: #fef2f2; color: var(--ng); border-color: #fecaca; }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin: 0.75rem 0;
+    }
+    table.matrix th, table.matrix td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.matrix th { background: #f1f5f9; color: var(--accent); }
+    table.matrix td { color: var(--muted); }
+
+    .pattern {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 0.85rem 0;
+      background: #fafafa;
+    }
+    .pattern-id {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .pattern-title { font-weight: 700; color: var(--text); margin-bottom: 0.5rem; font-size: 0.95rem; }
+    .menu-tree {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin: 0.5rem 0;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .menu-tree .parent { color: var(--accent); font-weight: 700; }
+    .menu-tree .child { color: var(--muted); }
+    .menu-tree .tag { font-size: 0.72rem; font-weight: 600; }
+    .cols-2 { display: grid; gap: 0.75rem; }
+    @media (min-width: 640px) {
+      .cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .mini dl { margin: 0; font-size: 0.82rem; }
+    .mini dt { font-weight: 700; color: var(--text); margin-top: 0.35rem; }
+    .mini dd { margin: 0.15rem 0 0; color: var(--muted); }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>メニュー親子組み合わせ参考</h1>
+    <p>
+      管理画面「メニュー編集」で作れる親（ルート）と子オプションのパターン一覧です。
+      仕様の詳細は同フォルダの <code>menu-treatment-spec.md</code>（メニュー章）です。ブラウザでこの HTML を開いて参照してください。
+    </p>
+  </header>
+
+  <main>
+    <nav class="toc">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#rules">共通ルール（単位・表示・予約）</a></li>
+        <li><a href="#matrix">組み合わせ早見表</a></li>
+        <li><a href="#solo">A. 親のみ（子なし）</a></li>
+        <li><a href="#parent-minute">B. 親が「分」</a></li>
+        <li><a href="#parent-headcount">C. 親が「人数」</a></li>
+        <li><a href="#parent-none">D. 親が「無」</a></li>
+        <li><a href="#invalid">E. 作れない・使えない組み合わせ</a></li>
+      </ol>
+    </nav>
+
+    <section id="rules">
+      <h2>共通ルール（単位・表示・予約）</h2>
+      <div class="legend">
+        <span class="badge badge-minute">分</span>
+        <span class="badge badge-headcount">人数</span>
+        <span class="badge badge-none">無</span>
+        <span class="badge badge-guest">追加人数入力</span>
+      </div>
+      <ul>
+        <li>親子は <strong>1段のみ</strong>。予約時は親を最大3つまで選び、各親に子を複数付けられる。</li>
+        <li>子だけの予約は不可。親のみの予約は可。</li>
+        <li>一覧表示: 分 →「60分 / ¥…」、人数 →「2人 / ¥…」、無 →「¥…」のみ（時間・人数行なし）。</li>
+        <li>所要時間: 単位「分」はメニューで選んだ施術時間、単位「人数」「無」は設定タブの店舗デフォルト所要時間。親を複数選んだとき、および親に子を付けたときは、選んだ項目のうち <strong>最も長い時間</strong>（合算しない）。</li>
+        <li>親の「人数」は、予約上限が「時間毎」（または日次+時間毎）で上限数が数値のときだけ作成可能。選択肢は 1〜その上限。</li>
+        <li>子オプションでは単位「人数」は <strong>選べない</strong>（固定人数ラベルは親側で設定）。</li>
+        <li>「追加人数入力」は子のみ。親が <strong>人数・1人</strong> のときだけ有効（子の単位は自動で「無」）。</li>
+        <li>追加人数入力の子と同時に置ける別の子は単位<strong>「無」のみ</strong>。単位「分」の子は同じ親に付けられない。</li>
+      </ul>
+      <div class="note">
+        <strong>時間毎上限の「枠の消費数」:</strong>
+        基本は 1 件分。「店の営業情報」で「人数メニューの最大人数分を消費」を選び、かつ予約に人数メニューが含まれるときだけ、メニューに設定した人数（追加人数入力ありのときは 1＋追加人数）分だけカウントが増える。単位が分・無だけの組み合わせは常に 1。
+      </div>
+    </section>
+
+    <section id="matrix">
+      <h2>組み合わせ早見表</h2>
+      <p>○ = 管理画面で設定可能 / × = UI 上不可またはバリデーションで不可</p>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>作成可の単位/親</th>
+            <th>子なし</th>
+            <th>子・単位:分</th>
+            <th>子・単位:無（通常）</th>
+            <th>子・単位:無（追加人数入力）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-minute">分</span></td>
+            <td>○</td>
+            <td>○</td>
+            <td>○</td>
+            <td>×（親が人数1人でない）</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-headcount">人数・1人</span></td>
+            <td>○</td>
+            <td>○</td>
+            <td>○</td>
+            <td>○（同一親で1子まで）</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-headcount">人数・2人〜</span></td>
+            <td>○</td>
+            <td>○</td>
+            <td>○</td>
+            <td>×（親は1人固定が必要）</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-none">無</span></td>
+            <td>○</td>
+            <td>○</td>
+            <td>○</td>
+            <td>×</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>作成不可の子</th>
+            <th>親・単位:分</th>
+            <th>親・単位:人数</th>
+            <th>親・単位:無</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-headcount">子・単位:人数</span></td>
+            <td>×</td>
+            <td>×</td>
+            <td>×</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="solo">
+      <h2>A. 親のみ（子なし）— 3パターン</h2>
+
+      <div class="pattern">
+        <div class="pattern-id">A-1</div>
+        <div class="pattern-title">施術時間をメニュー名横に出したい</div>
+        <div class="menu-tree">
+          <span class="parent">ジェルネイル</span> <span class="tag badge-minute">分 60</span> ¥5,000<br />
+          <span class="child">（子なし）</span>
+        </div>
+        <div class="cols-2 mini">
+          <div>
+            <dl>
+              <dt>向いている店</dt>
+              <dd>所要時間がメニューごとに違う（30分 / 60分 / 90分など）</dd>
+            </dl>
+          </div>
+          <div>
+            <dl>
+              <dt>時間毎上限のカウント</dt>
+              <dd>人数メニューを含まないため 1（「1予約＝枠1消費」のときと同じ）</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">A-2</div>
+        <div class="pattern-title">来店人数をメニューに固定（ペアコースなど）</div>
+        <div class="menu-tree">
+          <span class="parent">ペアコース</span> <span class="tag badge-headcount">人数 2</span> ¥12,000<br />
+          <span class="child">（子なし）</span>
+        </div>
+        <p>※ 時間毎上限が 4 なら、親の人数は 1〜4 から選択可能。</p>
+        <div class="cols-2 mini">
+          <div>
+            <dl>
+              <dt>向いている店</dt>
+              <dd>提供できる上限人数が固定されたメニューがある</dd>
+            </dl>
+          </div>
+          <div>
+            <dl>
+              <dt>時間毎上限のカウント</dt>
+              <dd>「1予約＝枠1消費」なら 1。「人数メニューの最大人数分を消費」なら、このメニューは 2人固定なので 2</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">A-3</div>
+        <div class="pattern-title">価格だけ見せたい（時間・人数を出さない）</div>
+        <div class="menu-tree">
+          <span class="parent">初回限定コース</span> <span class="tag badge-none">無</span> ¥3,000<br />
+          <span class="child">（子なし）</span>
+        </div>
+        <div class="cols-2 mini">
+          <div>
+            <dl>
+              <dt>向いている店</dt>
+              <dd>販売するメニューがある</dd>
+            </dl>
+          </div>
+          <div>
+            <dl>
+              <dt>時間毎上限のカウント</dt>
+              <dd>人数メニューを含まないため 1。空き判定の所要時間は店舗デフォルト（例: 60分）</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="parent-minute">
+      <h2>B. 親・単位:分 — 子あり 4パターン</h2>
+
+      <div class="pattern">
+        <div class="pattern-id">B-1</div>
+        <div class="pattern-title">メイン施術 + 時間のかかるオプション（子・単位:分）</div>
+        <div class="menu-tree">
+          <span class="parent">ベーシックネイル</span> <span class="tag badge-minute">分 60</span> ¥5,000<br />
+          <span class="child">└ フットケア</span> <span class="tag badge-minute">分 30</span> +¥2,000<br />
+          <span class="child">└ パラジェル</span> <span class="tag badge-minute">分 15</span> +¥500
+        </div>
+        <p>
+          親に子を付けて選んでも、空き判定の所要時間は <strong>合算せず、選んだ項目のうち最も長い時間</strong>。
+          例: 親60分＋子30分 → 60分として判定。子90分なら 90分。
+          親を複数選んだ場合も同じく最大値です。
+        </p>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">B-2</div>
+        <div class="pattern-title">メイン施術＋販売のオプション（子・単位:無）</div>
+        <div class="menu-tree">
+          <span class="parent">60分トリートメント</span> <span class="tag badge-minute">分 60</span> ¥8,000<br />
+          <span class="child">└ ヘッドスパ</span> <span class="tag badge-none">無</span> +¥1,500<br />
+          <span class="child">└ オプション脱毛</span> <span class="tag badge-none">無</span> +¥800
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">B-3</div>
+        <div class="pattern-title">メイン施術＋子・単位:分と子・単位:無の混在</div>
+        <div class="menu-tree">
+          <span class="parent">フルコース</span> <span class="tag badge-minute">分 90</span> ¥10,000<br />
+          <span class="child">└ 延長30分</span> <span class="tag badge-minute">分 30</span> +¥3,000<br />
+          <span class="child">└ ドリンクサービス</span> <span class="tag badge-none">無</span> ¥0
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">B-4</div>
+        <div class="pattern-title">メイン施術のみ（子は自由選択）</div>
+        <div class="menu-tree">
+          <span class="parent">クイック30分</span> <span class="tag badge-minute">分 30</span> ¥2,500<br />
+          <span class="child">（子は登録していても未選択で OK）</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="parent-headcount">
+      <h2>C. 親・単位:人数 — 6パターン</h2>
+
+      <div class="pattern">
+        <div class="pattern-id">C-1</div>
+        <div class="pattern-title">メイン来店人数 + 販売のオプション（親 2人〜）</div>
+        <div class="menu-tree">
+          <span class="parent">ファミリーコース</span> <span class="tag badge-headcount">人数 4</span> ¥20,000<br />
+          <span class="child">└ 記念写真</span> <span class="tag badge-none">無</span> +¥500<br />
+          <span class="child">└ ドリンク</span> <span class="tag badge-none">無</span> +¥200
+        </div>
+        <p>追加人数入力チェックは <strong>使えない</strong>（親が1人固定ではない）。</p>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">C-2</div>
+        <div class="pattern-title">メイン来店人数 + 子・単位:無</div>
+        <div class="menu-tree">
+          <span class="parent">Aコース</span> <span class="tag badge-headcount">人数 1</span> ¥3,000<br />
+          <span class="child">└ 爪強化</span> <span class="tag badge-none">無</span> +¥500
+        </div>
+        <p>人数は常に 1人分として扱われる。帯同者を可変にしたい場合は C-3。</p>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">C-3</div>
+        <div class="pattern-title">メイン来店人数 + 子・単位:無（追加人数入力あり）</div>
+        <div class="menu-tree">
+          <span class="parent">Aコース</span> <span class="tag badge-headcount">人数 1</span> ¥3,000<br />
+          <span class="child">└ 参加人数</span> <span class="tag badge-none">無</span> <span class="tag badge-guest">追加人数入力 ON</span> ¥0
+        </div>
+        <div class="cols-2 mini">
+          <div>
+            <dl>
+              <dt>管理画面</dt>
+              <dd>子でチェック ON → 単位は自動「無」。人数プルダウン（4人など）は出ない</dd>
+            </dl>
+          </div>
+          <div>
+            <dl>
+              <dt>予約画面</dt>
+              <dd>追加 0〜（時間毎上限−1）。合計来店人数 = 1 + 追加（予約明細に追加人数として記録）</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">C-4</div>
+        <div class="pattern-title">メイン来店人数 + 追加人数入力 + 別の子・単位:無</div>
+        <div class="menu-tree">
+          <span class="parent">体験会</span> <span class="tag badge-headcount">人数 1</span> ¥1,000<br />
+          <span class="child">└ 参加人数</span> <span class="tag badge-none">無</span> <span class="tag badge-guest">追加人数 ON</span> ¥0<br />
+          <span class="child">└ 資料請求</span> <span class="tag badge-none">無</span> ¥0
+        </div>
+        <p>追加人数入力を有効にできる子は <strong>同一親で1つまで</strong>。同時に置ける別の子は単位「無」のみで、単位「分」の子はこの親に追加できない。</p>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">C-5</div>
+        <div class="pattern-title">メイン来店人数 + 子・単位:分</div>
+        <div class="menu-tree">
+          <span class="parent">1名プラン</span> <span class="tag badge-headcount">人数 1</span> ¥4,000<br />
+          <span class="child">└ 延長</span> <span class="tag badge-minute">分 30</span> +¥2,000
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">C-6</div>
+        <div class="pattern-title">メイン来店人数 1（子なし）</div>
+        <div class="menu-tree">
+          <span class="parent">ソロ席</span> <span class="tag badge-headcount">人数 1</span> ¥2,000<br />
+          <span class="child">（子なし）</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="parent-none">
+      <h2>D. 親・単位:無 — 子あり 4パターン</h2>
+
+      <div class="pattern">
+        <div class="pattern-id">D-1</div>
+        <div class="pattern-title">親・単位:無 + 子・単位:無</div>
+        <div class="menu-tree">
+          <span class="parent">ジェルネイル</span> <span class="tag badge-none">無</span> ¥5,000<br />
+          <span class="child">└ パラジェル</span> <span class="tag badge-none">無</span> +¥500<br />
+          <span class="child">└ 長さ出し</span> <span class="tag badge-none">無</span> +¥1,000
+        </div>
+        <div class="warn">
+          <strong>注意:</strong> この組み合わせでは「追加来店人数」入力は <strong>使えません</strong>。
+          帯同人数を可変にするには C-3（親・人数1人 + 子・単位:無・追加人数入力あり）を使います。
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">D-2</div>
+        <div class="pattern-title">親・単位:無 + 子・単位:分（親は価格のみ、子で延長時間）</div>
+        <div class="menu-tree">
+          <span class="parent">スタンダードプラン</span> <span class="tag badge-none">無</span> ¥6,000<br />
+          <span class="child">└ +30分延長</span> <span class="tag badge-minute">分 30</span> +¥2,500
+        </div>
+        <p>親の所要時間は店舗デフォルト。子で「分」を選んだ場合も、空き判定は親・子のうち <strong>最も長い時間</strong>（合算しない）。</p>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">D-3</div>
+        <div class="pattern-title">親・単位:無 + 子・単位:分 + 子・単位:無の混在</div>
+        <div class="menu-tree">
+          <span class="parent">イベント参加</span> <span class="tag badge-none">無</span> ¥500<br />
+          <span class="child">└ ワークショップ延長</span> <span class="tag badge-minute">分 60</span> +¥1,000<br />
+          <span class="child">└ テイクアウト</span> <span class="tag badge-none">無</span> +¥300
+        </div>
+      </div>
+
+      <div class="pattern">
+        <div class="pattern-id">D-4</div>
+        <div class="pattern-title">親・単位:無のみ（子なし）</div>
+        <div class="menu-tree">
+          <span class="parent">単品メニュー</span> <span class="tag badge-none">無</span> ¥1,200<br />
+          <span class="child">（子なし）</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="invalid">
+      <h2>E. 作れない・使えない組み合わせ</h2>
+      <ul>
+        <li><span class="badge badge-ng">子・人数</span> 子オプションで単位「人数」を選ぶ（UI で無効）。2人固定などは <strong>親</strong> を人数にする。</li>
+        <li><span class="badge badge-ng">親・無 + 追加人数</span> 親が人数1人でないため、子の「追加来店人数」チェックはオフのまま。</li>
+        <li><span class="badge badge-ng">親・人数2+ + 追加人数</span> 同上。親は 1人固定が必要。</li>
+        <li><span class="badge badge-ng">追加人数子を2つ</span> 同一親の下で追加人数入力 ON は1子まで。</li>
+        <li><span class="badge badge-ng">追加人数子 + 子・分</span> 同一親に置けない。追加人数と同時の別の子は単位「無」のみ。</li>
+        <li><span class="badge badge-ng">時間毎上限なしで親・人数</span> 人数単位の親メニュー自体が作成不可（先に上限設定）。</li>
+        <li><span class="badge badge-ng">子だけ削除せず親削除</span> 子がいる親は一覧で削除ボタン無効（先に子を削除）。</li>
+      </ul>
+      <div class="note">
+        <strong>イメージとの対応:</strong>
+        「親も子も単位・無で、予約時に人数だけ入力」は現行仕様では未対応です。
+        近い操作は <a href="#parent-headcount">C-3</a>（親・人数1人、子・単位:無・追加人数入力あり）です。
+      </div>
+    </section>
+
+    <section>
+      <h2>パターン数の整理</h2>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>区分</th>
+            <th>ID</th>
+            <th>件数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>親のみ</td><td>A-1 〜 A-3</td><td>3</td></tr>
+          <tr><td>親・単位:分 + 子</td><td>B-1 〜 B-4</td><td>4</td></tr>
+          <tr><td>親・単位:人数 + 子</td><td>C-1 〜 C-6</td><td>6</td></tr>
+          <tr><td>親・単位:無 + 子</td><td>D-1 〜 D-4</td><td>4</td></tr>
+          <tr><td><strong>参考例 合計</strong></td><td></td><td><strong>17</strong></td></tr>
+        </tbody>
+      </table>
+      <p>早見表の「親×子の単位」の論理組み合わせは、子・人数不可・追加人数の条件を除くと <strong>3×3 + 追加人数行 = 10 通り</strong>（親のみ含めると 13）。上表はそのうち現場で使いやすい具体例を ID 付きで列挙しています。</p>
+    </section>
+  </main>
+
+  <footer>
+    shop-line-reserv / menu-parent-child-examples.html — ブラウザで file:// または静的ホストで開いてください
+  </footer>
+</body>
+</html>

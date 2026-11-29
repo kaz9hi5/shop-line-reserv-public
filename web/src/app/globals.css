@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 241 245 249; /* slate-100 (少し濃く) */
+  --card: 255 255 255;
+  --text: 15 23 42; /* slate-900 */
+  --muted: 71 85 105; /* slate-600 */
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--text));
+  text-rendering: geometricPrecision;
+  letter-spacing: 0.01em;
+}
+
+/* 顧客画面「大きめ」。文字だけを1段階上げ、余白と画面幅は変えない。 */
+.customer-font-large {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.customer-font-large .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.customer-font-large .text-sm {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.customer-font-large .text-base {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.customer-font-large .text-lg {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.customer-font-large .text-xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+.customer-font-large .text-2xl {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+.customer-font-large .text-4xl {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.customer-font-large .text-6xl {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.customer-font-large .text-\[9px\] {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+@media (min-width: 640px) {
+  .customer-font-large .sm\:text-\[10px\] {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .customer-font-large .sm\:text-sm {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+}
+
+.customer-font-large .customer-time-label {
+  width: auto;
+  min-width: 4.75rem;
+}
+
+.customer-font-large .customer-time-slots {
+  overflow-x: auto;
+}
+
+.customer-font-large .customer-time-slots > .grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  width: max-content;
+  min-width: 100%;
+}
+
+.customer-font-large .customer-time-slots > .grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  width: max-content;
+  min-width: 100%;
+}
+
+.customer-font-large .customer-time-slot {
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+  white-space: nowrap;
+}
+
+

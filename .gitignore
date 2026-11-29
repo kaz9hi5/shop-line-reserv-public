@@ -1,0 +1,13 @@
+.DS_Store
+.cursor/
+.cursorrules
+docs/DEPLOY.md
+docs/.DS_Store
+supabase/migrations/.DS_Store
+supabase/.DS_Store
+supabase/.temp
+supabase/.branch
+supabase/functions/.env
+scripts/*.env
+!scripts/*.env.example
+tsconfig.tsbuildinfo
