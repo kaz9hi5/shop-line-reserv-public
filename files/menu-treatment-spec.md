@@ -1,6 +1,6 @@
 # メニュー・予約枠仕様
 
-本ドキュメントが **メニュー構造・来店時刻モデル・空き判定** の単一ソースです。UI 操作手順は [ui-design-customer.md](./ui-design-customer.md) / [ui-design-admin.md](./ui-design-admin.md)、要件概要は [yoken.md](./yoken.md) を参照。親子メニューの具体例は [menu-parent-child-examples.html](./menu-parent-child-examples.html)。
+本ドキュメントが **メニュー構造・来店時刻モデル・空き判定** の単一ソースです。UI 操作手順は [ui-design-customer.md](./ui-design-customer.md) / [ui-design-admin.md](./ui-design-admin.md)、要件概要は [yoken.md](./yoken.md) を参照。親子メニューの具体例は [menu-parent-child-examples.html](https://kaz9hi5.github.io/shop-line-reserv-public/files/menu-parent-child-examples.html)。
 
 ## 1. 予約モデル（来店時刻）
 

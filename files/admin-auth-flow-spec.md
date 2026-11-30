@@ -48,7 +48,7 @@
 
 図の並び: **パターンA**（初回・基盤の載せ方） → **接続前段**（有効化済み利用者の、IP より前の入口） → **パターンB**（IP 以降の店内／店外）。日々の画面の流れは、接続前段を経てからパターンB になる。
 
-**閲覧用 HTML**: [admin-auth-flow-diagrams.html](./admin-auth-flow-diagrams.html)
+**閲覧用 HTML**: [admin-auth-flow-diagrams.html](https://kaz9hi5.github.io/shop-line-reserv-public/files/admin-auth-flow-diagrams.html)
 
 ### パターンA: 初回 — 店舗の**最初の管理者**（`admin_shop_users` で `role=manager`）を1行追加するまで
 
@@ -73,19 +73,19 @@
 - そのうえで店長が **設定 → アクセス許可タブ** から **`admin-invite-issue` で招待を発行**するときに、対象ユーザーの当該店舗行について **`outside_login_enabled` が自動で `true` に更新**される（事前に UI でフラグを立てる必要はない）。**店長がブラウザから招待発行する操作は、原則この「店内 IP として許可済み」の環境から行う前提**とする（店外ゲートだけでは設定できない）。
 - スタッフ側は **`/admin/login?invite=…`** を LINE アプリ内で開く（旧 `/admin/login/external` はミドルウェアで同一ページへリダイレクト）。初回ログイン時に `admin-line-login` が招待を検証して **`admin_line_auth_links` を自動登録**する（手動 SQL はフォールバック運用）。
 
-（フロー図は [admin-auth-flow-diagrams.html#pattern-a](./admin-auth-flow-diagrams.html#pattern-a) を参照）
+（フロー図は [admin-auth-flow-diagrams.html#pattern-a](https://kaz9hi5.github.io/shop-line-reserv-public/files/admin-auth-flow-diagrams.html#pattern-a) を参照）
 
 ### 接続前段: セッションと `admin_shop_users`（**IP チェックより前**の共通入口）
 
 日々 `manager` / `staff`（またはログイン前の来訪者）が導線に乗ると、**先に**「誰のセッションか」と「店舗権限が付いているか」が判断される。ここを満たさない限り、下の**パターンB**（店外・店内の IP 別挙動）に進まない。未整備のときは**パターンA**（または同等の行登録）で整えてから再度アクセスする。
 
-（フロー図は [admin-auth-flow-diagrams.html#pre-entry](./admin-auth-flow-diagrams.html#pre-entry) を参照）
+（フロー図は [admin-auth-flow-diagrams.html#pre-entry](https://kaz9hi5.github.io/shop-line-reserv-public/files/admin-auth-flow-diagrams.html#pre-entry) を参照）
 
 ### パターンB: `admin_shop_users` が揃ったあとの**店外・店内**（**IP チェック**以降の日常運用）
 
 接続前段（セッション＋`admin_shop_users`）を満たしたうえでの、`inside_ip` / `outside_ip` に応じた分岐。図中の**拒否**系は、照合失敗・紐付け不整合・端末扱いなど、当該導線上の失敗を示す（DB に行が無いケースの主因は**接続前段**のところに整理した）。
 
-（フロー図は [admin-auth-flow-diagrams.html#pattern-b](./admin-auth-flow-diagrams.html#pattern-b) を参照）
+（フロー図は [admin-auth-flow-diagrams.html#pattern-b](https://kaz9hi5.github.io/shop-line-reserv-public/files/admin-auth-flow-diagrams.html#pattern-b) を参照）
 
 補足:
 
@@ -211,7 +211,7 @@ Supabase Auth の **Create a new user** や `signInWithPassword` の `email` は
 - ビジネス運用上、店長・店員として管理に関わる LINE 友だちを**誤って削除（ブロック）しない**よう注意する。
 - 誤って友だち解除した場合は、**友だち追加からやり直し**が必要。必要に応じて招待リンクの再発行や `admin_line_auth_links` の状態確認も行う。
 
-（図付き説明: [admin-auth-flow-diagrams.html#line-friend](./admin-auth-flow-diagrams.html#line-friend)）
+（図付き説明: [admin-auth-flow-diagrams.html#line-friend](https://kaz9hi5.github.io/shop-line-reserv-public/files/admin-auth-flow-diagrams.html#line-friend)）
 
 ```sql
 -- 例: 店外ログインの事前リンク（line_user_id -> auth_user_id）

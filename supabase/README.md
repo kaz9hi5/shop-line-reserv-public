@@ -32,7 +32,7 @@ supabase/
 **テーブル一覧（全 12 テーブル）：**
 
 1. **`app_settings`** - アプリケーション全体の設定（シングルトン）
-   - 新規予約・予約変更で選べる時刻の上限（開始の 1〜48 時間前。[docs/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1.8）
+   - 新規予約・予約変更で選べる時刻の上限（開始の 1〜48 時間前。[files/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1.8）
    - デフォルト営業時間（開始/終了、昼休憩）
    - 予約上限数設定（日毎・時間毎・両方）
 
@@ -66,7 +66,7 @@ supabase/
 7. **`reservations`** - 予約情報
    - 顧客情報（名前、LINE ユーザー ID、LINE 表示名）
    - 施術情報（スナップショット保存）
-   - 予約日時（`start_at`, `end_at`。来店時刻モデルは [docs/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1）
+   - 予約日時（`start_at`, `end_at`。来店時刻モデルは [files/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1）
    - 予約経路（web/phone/admin）
    - `arrived_at` - 来店確認日時
    - `cancel_token` - キャンセル用トークン（UUID）
@@ -107,7 +107,7 @@ supabase/
 **主な機能：**
 
 - **自動更新タイムスタンプ**: `set_updated_at()` 関数とトリガー
-- **予約スナップショット**: `reservations_apply_treatment_snapshot()` で施術情報をスナップショット保存（[docs/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1–§2）
+- **予約スナップショット**: `reservations_apply_treatment_snapshot()` で施術情報をスナップショット保存（[files/menu-treatment-spec.md](../files/menu-treatment-spec.md) §1–§2）
 
 **RLS（Row Level Security）設定**
 
@@ -294,7 +294,7 @@ supabase functions deploy customer-reservation --no-verify-jwt
 
 **ローカル開発:** `supabase/functions/.env.example` を `.env` にコピーし、少なくとも `ADMIN_LINE_INVITE_SECRET` を設定する。
 
-LINE Channel / Webhook / LIFF の取得手順は [docs/liff-setup.md](../files/liff-setup.md) を参照。
+LINE Channel / Webhook / LIFF の取得手順は [files/liff-setup.md](../files/liff-setup.md) を参照。
 
 ### セットアップ手順
 
@@ -392,7 +392,7 @@ cp supabase/functions/.env.example supabase/functions/.env
 
 ### ローカル開発（Supabase CLI / Docker）
 
-ローカルで Supabase を Docker 上で動かす手順（前提環境・config.toml の設定・フロントの .env.local・Edge Functions の serve・Database Webhooks の扱い）は **[docs/supabase-setup.md](../files/supabase-setup.md) の「ローカル Docker で動かす手順」** を参照してください。
+ローカルで Supabase を Docker 上で動かす手順（前提環境・config.toml の設定・フロントの .env.local・Edge Functions の serve・Database Webhooks の扱い）は **[files/supabase-setup.md](../files/supabase-setup.md) の「ローカル Docker で動かす手順」** を参照してください。
 
 ```bash
 supabase start

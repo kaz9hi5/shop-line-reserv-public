@@ -4,8 +4,8 @@ LINE アプリから受け付ける店舗向け予約システムの、ある時
 
 ## 仕様書を読む
 
-- **GitHub 上**: 左ペインの [`files/`](files/) を開くと、仕様書の Markdown が並んでいます
-- **ページで読む**: https://kaz9hi5.github.io/shop-line-reserv-public/（左メニューから各文書へ移動できます）
+- **GitHub 上**: 左ペインの [`files/`](https://github.com/kaz9hi5/shop-line-reserv-public/tree/main/files) を開くと、仕様書の Markdown が並んでいます
+- **ページで読む**(https://kaz9hi5.github.io/shop-line-reserv-public/)
 
 | 読みたいこと | 文書 |
 | --- | --- |
@@ -23,7 +23,7 @@ LINE アプリから受け付ける店舗向け予約システムの、ある時
 | --- | --- |
 | [`web/`](web/) | 顧客画面・管理画面（Next.js / React / TypeScript）。起動手順は [web/README.md](web/README.md) |
 | [`supabase/`](supabase/) | マイグレーションと Edge Functions。手順は [supabase/README.md](supabase/README.md) |
-| [`scripts/`](scripts/) | 店舗の初回登録、Edge Functions のデプロイ |
+| [`scripts/`](https://github.com/kaz9hi5/shop-line-reserv-public/tree/main/scripts) | 店舗の初回登録、Edge Functions のデプロイ |
 
 ## 注意
 

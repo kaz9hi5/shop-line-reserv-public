@@ -503,7 +503,7 @@
 
 **目的**: 商品の登録・変更・削除を行う
 
-**参考（親子・単位の具体例）**: ブラウザで [menu-parent-child-examples.html](./menu-parent-child-examples.html) を開く（仕様本文は [menu-treatment-spec.md](./menu-treatment-spec.md) §2）。
+**参考（親子・単位の具体例）**: ブラウザで [menu-parent-child-examples.html](https://kaz9hi5.github.io/shop-line-reserv-public/files/menu-parent-child-examples.html) を開く（仕様本文は [menu-treatment-spec.md](./menu-treatment-spec.md) §2）。
 
 **起動方法**
 

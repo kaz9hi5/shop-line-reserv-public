@@ -2,9 +2,9 @@
 
 LINE アプリから受け付ける店舗向け予約。顧客画面は Next.js、API は Supabase Edge Functions。
 
-- 要件: [docs/yoken.md](./yoken.md)
-- 顧客画面: [docs/ui-design-customer.md](./ui-design-customer.md)
-- 管理画面: [docs/ui-design-admin.md](./ui-design-admin.md)
+- 要件: [files/yoken.md](./yoken.md)
+- 顧客画面: [files/ui-design-customer.md](./ui-design-customer.md)
+- 管理画面: [files/ui-design-admin.md](./ui-design-admin.md)
 - 開発の起動: [web/README.md](../web/README.md)
 - バックエンド: [supabase/README.md](../supabase/README.md)
 
@@ -14,11 +14,11 @@ LINE アプリから受け付ける店舗向け予約。顧客画面は Next.js�
 
 | 区分 | 置き場 | 中身 |
 | --- | --- | --- |
-| Edge の識別子 | [supabase/functions/_shared/error-codes.ts](../supabase/functions/_shared/error-codes.ts) と [web/src/lib/edge-errors.ts](../web/src/lib/edge-errors.ts)（同じ定数） | `EDGE_ERROR_` / `EDGE_WARNING_` が 27 件。値は定数名と同じ。文はない |
-| 顧客画面の文 | [web/src/lib/customer-errors.ts](../web/src/lib/customer-errors.ts) の `CUSTOMER_MESSAGES` | 対応 43 件。空が 3 件。空でない 40 件のうち、同じ文を2コードで使うものが3組あるので、文は 37 件 |
-| 管理画面の文 | [web/src/lib/admin-errors.ts](../web/src/lib/admin-errors.ts) の `ADMIN_MESSAGES` | 対応 27 件。招待失敗は2コードで同じ文なので、文は 26 件 |
+| Edge の識別子 | [supabase/functions/_shared/error-codes.ts](https://github.com/kaz9hi5/shop-line-reserv-public/blob/main/supabase/functions/_shared/error-codes.ts) と [web/src/lib/edge-errors.ts](https://github.com/kaz9hi5/shop-line-reserv-public/blob/main/web/src/lib/edge-errors.ts)（同じ定数） | `EDGE_ERROR_` / `EDGE_WARNING_` が 27 件。値は定数名と同じ。文はない |
+| 顧客画面の文 | [web/src/lib/customer-errors.ts](https://github.com/kaz9hi5/shop-line-reserv-public/blob/main/web/src/lib/customer-errors.ts) の `CUSTOMER_MESSAGES` | 対応 43 件。空が 3 件。空でない 40 件のうち、同じ文を2コードで使うものが3組あるので、文は 37 件 |
+| 管理画面の文 | [web/src/lib/admin-errors.ts](https://github.com/kaz9hi5/shop-line-reserv-public/blob/main/web/src/lib/admin-errors.ts) の `ADMIN_MESSAGES` | 対応 27 件。招待失敗は2コードで同じ文なので、文は 26 件 |
 
-どの画面のどの操作かは [docs/input-validation.md](./input-validation.md) §4。メニュー編集の flash など、上の2つの対応表に無い文もそこにある。文言を変えたときは、定数とこの列挙を一緒に直す。
+どの画面のどの操作かは [files/input-validation.md](./input-validation.md) §4。メニュー編集の flash など、上の2つの対応表に無い文もそこにある。文言を変えたときは、定数とこの列挙を一緒に直す。
 
 Edge の識別子に文は無い。顧客画面か管理画面が、そのコードを表示するときに文を付ける。
 
